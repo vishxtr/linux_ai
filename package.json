@@ -1,0 +1,53 @@
+{
+  "name": "groq-automation-assistant",
+  "version": "1.0.0",
+  "description": "Linux PC Automation Assistant powered by Groq AI with Claymorphism design",
+  "main": "electron-main/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
+    "dev:renderer": "vite",
+    "dev:electron": "wait-on http://localhost:5173 && electron .",
+    "build": "vite build && electron-builder",
+    "build:linux": "vite build && electron-builder --linux AppImage"
+  },
+  "keywords": ["automation", "groq", "ai", "linux", "electron"],
+  "author": "MiniMax Agent",
+  "license": "MIT",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.17",
+    "concurrently": "^8.2.2",
+    "electron": "^28.1.3",
+    "electron-builder": "^24.9.1",
+    "postcss": "^8.4.33",
+    "tailwindcss": "^3.4.1",
+    "vite": "^5.0.11",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.2.2",
+    "cron-parser": "^4.9.0",
+    "keytar": "^7.9.0",
+    "openai": "^4.24.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "build": {
+    "appId": "com.groq.automation.assistant",
+    "productName": "Groq Automation Assistant",
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    },
+    "files": [
+      "dist/**/*",
+      "electron-main/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "public",
+      "output": "release"
+    }
+  }
+}

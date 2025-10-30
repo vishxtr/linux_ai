@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groq Automation Assistant - Web Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'clay-primary': '#8B7FD5',
+                        'clay-success': '#7FBFA3',
+                        'clay-danger': '#E77B8A',
+                        'clay-warning': '#F5C896',
+                        'clay-surface': '#F0EDF6',
+                        'clay-text': '#2D2438',
+                        'clay-text-secondary': '#5A4E6B',
+                        'clay-text-muted': '#8B7D9C',
+                    },
+                    boxShadow: {
+                        'clay': '8px 8px 16px rgba(162, 148, 189, 0.2), -8px -8px 16px rgba(255, 255, 255, 0.8)',
+                        'clay-hover': '12px 12px 24px rgba(162, 148, 189, 0.3), -12px -12px 24px rgba(255, 255, 255, 0.9)',
+                        'clay-inset': 'inset 4px 4px 8px rgba(162, 148, 189, 0.2), inset -4px -4px 8px rgba(255, 255, 255, 0.8)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        .animate-bounce-delayed {
+            animation: bounce 1s infinite;
+        }
+        .animate-bounce-delayed-1 {
+            animation: bounce 1s infinite 0.15s;
+        }
+        .animate-bounce-delayed-2 {
+            animation: bounce 1s infinite 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#E8E4F3] via-[#EFE9F5] to-[#F5F0FA] min-h-screen p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-5xl font-bold text-clay-text mb-3 tracking-tight">
+                Groq Automation Assistant
+            </h1>
+            <p class="text-clay-text-secondary text-lg">
+                Web Demo - Automate your Linux system with natural language
+            </p>
+            <div class="mt-4 bg-clay-warning text-clay-text px-4 py-2 rounded-2xl inline-block shadow-clay">
+                <strong>Demo Mode:</strong> Simulated responses for testing UI
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="flex justify-center gap-4 mb-8" id="nav-tabs">
+            <button onclick="switchTab('chat')" data-tab="chat" class="tab-btn px-8 py-4 rounded-3xl font-semibold text-lg bg-clay-primary text-white shadow-clay-hover scale-105">
+                💬 Chat Assistant
+            </button>
+            <button onclick="switchTab('tasks')" data-tab="tasks" class="tab-btn px-8 py-4 rounded-3xl font-semibold text-lg bg-clay-surface text-clay-text shadow-clay">
+                ⚙️ Automations
+            </button>
+            <button onclick="switchTab('logs')" data-tab="logs" class="tab-btn px-8 py-4 rounded-3xl font-semibold text-lg bg-clay-surface text-clay-text shadow-clay">
+                📋 Logs
+            </button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-8 py-4 rounded-3xl font-semibold text-lg bg-clay-surface text-clay-text shadow-clay">
+                🔧 Settings
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <div class="bg-clay-surface rounded-3xl shadow-clay p-8 min-h-[600px]">
+            <!-- Chat Panel -->
+            <div id="chat-panel" class="tab-content">
+                <div class="flex flex-col h-[600px]">
+                    <div id="messages" class="flex-1 overflow-y-auto mb-6 space-y-4 pr-2">
+                        <div class="text-center text-clay-text-secondary py-20">
+                            <div class="text-6xl mb-4">🤖</div>
+                            <p class="text-xl">Ask me to automate tasks on your Linux system!</p>
+                            <div class="mt-6 space-y-2 text-sm">
+                                <p class="text-clay-text-muted">Try: "List all files in my Downloads folder"</p>
+                                <p class="text-clay-text-muted">Try: "Create a cron job to backup my documents daily"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirmation Panel -->
+                    <div id="confirmation-panel" class="hidden mb-6 bg-clay-warning rounded-2xl shadow-clay-inset p-6 border-2 border-clay-primary">
+                        <h3 class="font-bold text-clay-text mb-3 text-lg">Confirm Action</h3>
+                        <p id="confirm-explanation" class="text-clay-text-secondary mb-4"></p>
+                        <div class="bg-clay-surface rounded-xl p-4 mb-4 shadow-clay-inset">
+                            <code id="confirm-details" class="text-sm text-clay-text-muted"></code>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="executeAction()" class="flex-1 bg-clay-success text-white font-semibold py-3 px-6 rounded-2xl shadow-clay hover:shadow-clay-hover transform hover:scale-105 transition-all">
+                                Execute
+                            </button>
+                            <button onclick="cancelAction()" class="flex-1 bg-clay-danger text-white font-semibold py-3 px-6 rounded-2xl shadow-clay hover:shadow-clay-hover transform hover:scale-105 transition-all">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="flex gap-4">
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="Type your command here..."
+                            class="flex-1 bg-white text-clay-text px-6 py-4 rounded-2xl shadow-clay-inset focus:outline-none focus:ring-2 focus:ring-clay-primary placeholder-clay-text-muted"
+                            onkeypress="if(event.key==='Enter') sendMessage()"
+                        />
+                        <button onclick="sendMessage()" class="bg-clay-primary text-white font-semibold px-8 py-4 rounded-2xl shadow-clay hover:shadow-clay-hover transform hover:scale-105 transition-all">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Panel -->
+            <div id="tasks-panel" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-clay-text mb-6">Your Automations</h2>
+                <div id="tasks-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Logs Panel -->
+            <div id="logs-panel" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-clay-text mb-6">Execution Logs</h2>
+                <div id="logs-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div id="settings-panel" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="text-3xl font-bold text-clay-text mb-8">Settings</h2>
+                    <div class="bg-white rounded-2xl shadow-clay p-8 mb-6">
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="text-4xl">🔑</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-clay-text">Groq API Key</h3>
+                                <p class="text-clay-text-secondary text-sm">Stored in browser localStorage (demo)</p>
+                            </div>
+                        </div>
+                        <input
+                            type="password"
+                            id="api-key-input"
+                            placeholder="Enter your Groq API key"
+                            class="w-full bg-white text-clay-text px-5 py-4 rounded-xl shadow-clay-inset focus:outline-none focus:ring-2 focus:ring-clay-primary placeholder-clay-text-muted mb-4"
+                        />
+                        <button onclick="saveApiKey()" class="w-full bg-clay-primary text-white font-semibold py-4 rounded-2xl shadow-clay hover:shadow-clay-hover transform hover:scale-105 transition-all">
+                            Save API Key
+                        </button>
+                        <div id="settings-message" class="mt-4 hidden"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-clay p-8">
+                        <h3 class="text-xl font-bold text-clay-text mb-4">About</h3>
+                        <div class="space-y-3 text-clay-text-secondary">
+                            <div class="flex justify-between"><span class="font-semibold">Version:</span><span class="text-clay-text-muted">1.0.0 (Web Demo)</span></div>
+                            <div class="flex justify-between"><span class="font-semibold">Model:</span><span class="text-clay-text-muted">llama-3.3-70b-versatile</span></div>
+                            <div class="flex justify-between"><span class="font-semibold">Platform:</span><span class="text-clay-text-muted">Web Browser</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
